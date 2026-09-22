@@ -1,5 +1,6 @@
 package dev.lcdsmao.immersia
 
+import android.view.Surface
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -31,12 +32,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.lcdsmao.immersia.ui.theme.MultiWindowDividerColor
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.seconds
 
@@ -80,7 +85,7 @@ private fun ImmersiveContent(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black),
+            .background(brush = immersiveBackgroundBrush()),
     ) {
         var showModeName by remember { mutableStateOf(false) }
 
@@ -181,5 +186,25 @@ private fun InfoLayout(
             }
             extraContent()
         }
+    }
+}
+
+@Composable
+private fun immersiveBackgroundBrush(): Brush {
+    val rotation = LocalContext.current.display.rotation
+    return when (rotation) {
+        Surface.ROTATION_90 -> {
+            Brush.verticalGradient(
+                0.5f to Color.Black,
+                1f to MultiWindowDividerColor,
+            )
+        }
+        Surface.ROTATION_270 -> {
+            Brush.verticalGradient(
+                0f to MultiWindowDividerColor,
+                0.5f to Color.Black,
+            )
+        }
+        else -> SolidColor(Color.Black)
     }
 }
